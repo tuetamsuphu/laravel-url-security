@@ -1,0 +1,58 @@
+{
+    "name": "tuetamsuphu/laravel-url-security",
+
+    "description": "Automatic URL encryption and secure route parameters for Laravel.",
+
+    "type": "library",
+
+    "license": "MIT",
+
+    "keywords": [
+        "laravel",
+        "url",
+        "security",
+        "encrypt",
+        "route",
+        "sqids"
+    ],
+
+    "authors": [
+        {
+            "name": "TueTamSuPhu"
+        }
+    ],
+
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0",
+        "sqids/sqids": "^0.4"
+    },
+
+    "autoload": {
+        "psr-4": {
+            "Tuetamsuphu\\UrlSecurity\\": "src/"
+        }
+    },
+
+    "autoload-dev": {
+        "psr-4": {
+            "Tuetamsuphu\\UrlSecurity\\Tests\\": "tests/"
+        }
+    },
+
+    "extra": {
+        "laravel": {
+           
+            "providers": [
+                "Tuetamsuphu\\UrlSecurity\\UrlSecurityServiceProvider"
+            ],
+            "aliases": {
+                "UrlSecurity": "Tuetamsuphu\\UrlSecurity\\Facades\\UrlSecurity"
+            }
+        }
+    },
+
+    "minimum-stability": "stable",
+
+    "prefer-stable": true
+}
