@@ -1,0 +1,50 @@
+<?php
+
+namespace Tuetamsuphu\UrlSecurity\Http\Middleware;
+
+use Closure;
+use Illuminate\Support\Facades\Log;
+use Tuetamsuphu\UrlSecurity\Exceptions\InvalidSignatureException;
+use Tuetamsuphu\UrlSecurity\Exceptions\InvalidUrlException;
+use Tuetamsuphu\UrlSecurity\Support\ParameterEncoder;
+
+class DecryptUrl
+{
+    protected ParameterEncoder $encoder;
+
+    public function __construct(ParameterEncoder $encoder)
+    {
+        $this->encoder = $encoder;
+    }
+
+    public function handle($request, Closure $next)
+    {
+        if (! config('url-security.enabled', true)) {
+            return $next($request);
+        }
+
+        try {
+            // Sửa dòng này: truyền thêm $request->route() làm tham số đầu tiên
+            $query = $this->encoder->decode($request->route(), $request->query());
+
+            $request->query->replace($query);
+
+            if ($request->isMethod('GET')) {
+                $request->request = $request->query;
+            } else {
+                $request->request->replace(
+                    array_merge($request->request->all(), $query)
+                );
+            }
+        } catch (InvalidSignatureException|InvalidUrlException $e) {
+            Log::warning('URL Security: query string không hợp lệ', [
+                'url' => $request->fullUrl(),
+                'error' => $e->getMessage(),
+            ]);
+
+            abort(404);
+        }
+
+        return $next($request);
+    }
+}
